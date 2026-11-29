@@ -83,6 +83,20 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
 .dim3{font:500 10px var(--f-mono);color:#fff;background:rgba(28,42,46,.78);padding:1px 5px;border-radius:4px;white-space:nowrap;direction:ltr}
 .dim3.op{background:rgba(31,107,116,.85)}
 
+#vShop{position:absolute;inset:0;overflow:auto;background:var(--panel);padding:14px}
+.shop-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.shop-head span{display:inline-block;margin-inline-start:10px;font-size:.8rem;color:var(--muted)}
+.shop-head .mono{display:inline-block;margin:0;font-size:1.15rem;color:var(--ink)}
+.shop-head .btn{flex:0 0 auto}
+.shop{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}
+.shop th,.shop td{text-align:right;padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.shop thead th{font-size:.75rem;color:var(--muted)}
+.shop .grp th{background:var(--accent-soft);font-family:var(--f-display);font-size:.88rem}
+.shop small{display:block;color:var(--muted);font-size:.75rem}
+.shop .qty{white-space:nowrap}
+.shop input{width:6.5em;max-width:22vw;font:500 .9rem var(--f-mono);direction:ltr;border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:var(--bg);color:var(--ink)}
+.shop-copy{width:100%;height:130px;margin-top:8px}
+
 /* walk-through overlay */
 .modes{display:flex;gap:3px;pointer-events:auto;background:rgba(20,26,28,.72);padding:3px;border-radius:10px}
 .modes button{border:0;background:transparent;color:#f1f4f4;font:600 .8rem var(--f-body);padding:6px 10px;border-radius:7px;cursor:pointer}
@@ -147,6 +161,7 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
     <div class="tabs" role="tablist">
       <button id="tab3d" role="tab" aria-selected="true">ثلاثي الأبعاد</button>
       <button id="tab2d" role="tab" aria-selected="false">المخطط</button>
+      <button id="tabShop" role="tab" aria-selected="false">المشتريات</button>
     </div>
   </header>
   <main>
@@ -161,7 +176,7 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
         <input id="hgt" type="range" min="0.3" max="2.9" step="0.05" value="2.9">
         <div class="row"><label for="furn">الأثاث والديكور</label><input id="furn" type="checkbox" checked></div>
         <div class="row"><label for="lbls">أسماء الغرف</label><input id="lbls" type="checkbox" checked></div>
-        <div class="row"><label>طاولة المطبخ المخبّأة</label><button class="btn" id="dineBtn" style="flex:0 0 auto">طلّع الطاولة</button></div>
+        <div class="row" id="dineRow" hidden><label>طاولة المطبخ المخبّأة</label><button class="btn" id="dineBtn" style="flex:0 0 auto">طلّع الطاولة</button></div>
         <div class="btns">
           <button class="btn" id="vIso">منظور</button>
           <button class="btn" id="vTop">من فوق</button>
@@ -191,9 +206,10 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
     <div class="view">
       <div id="v3d"></div>
       <div id="v2d" hidden></div>
+      <div id="vShop" hidden></div>
       <div class="info" id="info" hidden><span id="infoT"></span><button class="btn" id="copy">نسخ</button></div>
       <div class="walk" id="walkUI" hidden>
-        <div class="walk-top"><div class="modes"><button data-mode="fp" aria-pressed="true">بعيوني</button><button data-mode="auto" aria-pressed="false">جولة تلقائية</button></div><span class="walk-help">الأسهم أو W A S D للمشي · اسحب لتتلفّت · Shift للأسرع</span><button class="btn" id="dineBtn2">طلّع الطاولة</button><button class="btn" id="walkExit">خروج</button></div>
+        <div class="walk-top"><div class="modes"><button data-mode="fp" aria-pressed="true">بعيوني</button><button data-mode="auto" aria-pressed="false">جولة تلقائية</button></div><span class="walk-help">الأسهم أو W A S D للمشي · اسحب لتتلفّت · Shift للأسرع</span><button class="btn" id="dineBtn2" hidden>طلّع الطاولة</button><button class="btn" id="walkExit">خروج</button></div>
         <div class="walk-room" id="walkRoom"></div>
         <div class="pad" id="pad">
           <button class="up" data-k="KeyW" aria-label="لقدام">▲</button>
@@ -727,6 +743,31 @@ function dineSetup(list){
   return ctl;
 }
 
+/* ======================= STYLING PIECES ======================= */
+const prop = fn => () => { const g = G(); fn(g); return g; };
+const canisters = prop(g => [-.14,0,.14].forEach((x,i) => { const h=.2-i*.035; cy(g,.055,.055,h,x,0,0,MAT.ceramic,20); cy(g,.058,.058,.025,x,h,0,MAT.oak,20); }));
+const oilCrock = prop(g => { cy(g,.065,.055,.15,-.09,0,0,MAT.stoneware,20); [-.025,0,.025].forEach((x,i) => { const s=cy(g,.007,.007,.28,-.09+x,.06,0,MAT.oak,8); s.rotation.z=-x*6; sp(g,.025,-.09+x*2.4,.34,0,MAT.oak,1,1.4,.4); });
+  [[.05,M('#5d6b2f',{r:.2})],[.13,M('#8a5a20',{r:.2})]].forEach(([x,m]) => { cy(g,.03,.033,.19,x,0,0,m,14); cy(g,.011,.011,.07,x,.19,0,m,10); cy(g,.013,.013,.015,x,.26,0,MAT.brass,10); }); });
+const fruitBowl = prop(g => { cy(g,.16,.09,.07,0,0,0,MAT.stoneware,28); [['#c9433a',-.06,0],['#e2a43a',.05,.03],['#7da445',0,-.06],['#e2a43a',-.01,.06],['#c9433a',.07,-.04]].forEach(([c,x,z]) => sp(g,.045,x,.1,z,M(c,{r:.45}))); });
+const soapSet = prop(g => { cy(g,.032,.032,.14,-.05,0,0,MAT.potDark,14); cy(g,.006,.006,.05,-.05,.14,0,MAT.brass,8); bx(g,.05,.008,.012,-.03,.185,0,MAT.brass); rb(g,.09,.03,.06,.06,0,0,MAT.stoneware,.012); });
+const herbPot = prop(g => { cy(g,.05,.038,.09,0,0,0,MAT.terra,16); for (let i=0;i<9;i++) sp(g,.025+rnd()*.015,(rnd()-.5)*.08,.11+rnd()*.07,(rnd()-.5)*.08,i%2?MAT.leaf:MAT.leaf2,1,.8,1); });
+const wallClock = prop(g => { const f=add(g,new THREE.CylinderGeometry(.17,.17,.025,40),MAT.ceramic,0,.17,0); f.rotation.x=Math.PI/2; add(g,new THREE.TorusGeometry(.17,.014,10,48),MAT.brass,0,.17,.012);
+  bx(g,.012,.11,.006,0,.17,.018,MAT.black); const m=bx(g,.075,.01,.006,.035,.165,.02,MAT.black); m.rotation.z=.25; sp(g,.014,0,.17,.022,MAT.brass); });
+const backsplash = prop(g => { bx(g,2.9,.57,.015,0,0,0,MAT.marble); bx(g,2.9,.008,.022,0,.57,0,MAT.brass); });
+/* shared by the house model and kitchen option E: [name, kind, x, y, width cm, depth cm, face, builder, elevation] */
+const KDECOR = [
+  ['رخام خلفي لجدار 55','wall',364.2,572,290,2,'w',backsplash,.88],
+  ['زيوت وعلبة أدوات الطبخ','wall',166,501,32,12,'e',oilCrock,.88],
+  ['صابون واسفنجة المجلى','wall',163,597,20,8,'e',soapSet,.88],
+  ['طقم مرطبانات مونة (3)','wall',167,724,38,12,'e',canisters,.88],
+  ['صحن فواكه','wall',175,745,32,32,'e',fruitBowl,.88],
+  ['أصيص أعشاب (نعنع وريحان)','wall',158.5,668,10,10,'e',herbPot,.93],
+  ['أصيص أعشاب (نعنع وريحان)','wall',158.5,688,10,10,'e',herbPot,.93],
+  ['أصيص أعشاب (نعنع وريحان)','wall',158.5,708,10,10,'e',herbPot,.93],
+  ['ساعة حيط','wall',283.5,730,34,3,'w',wallClock,1.75],
+  ['دعاسة طويلة للمطبخ','rug',204,640,55,180,'s',() => rugItem(.55,1.8,TX.runner),0],
+];
+
 /* ======================= ITEMS (placed in plan units; W×D in cm) ======================= */
 const items = [];
 // face = direction the front looks: n (up the plan), s, e, w
@@ -799,7 +840,7 @@ I('خزانة فوق المكتب','wall',931,708,110,60,'n',()=>wardrobe(1.1,.6
 I('خزانة','fixed',1002,708,145,60,'n',()=>wardrobe(1.45,.6,2.4,MAT.lacquer,{handle:MAT.oak}));
 I('كرسي مكتب','chair',931,679,45,45,'s',()=>dChair(MAT.mustard,MAT.oak));
 I('خيمة ألعاب','fixed',842,655,110,110,'s',()=>teepee(.55,1.6),0,{round:true});
-I('بيت دمى','fixed',960,645,80,35,'s',()=>dollhouse());
+I('بيت دمى','fixed',898,570,80,35,'s',()=>dollhouse());
 I('صندوق ألعاب','fixed',895,672,55,40,'n',()=>toyBox());
 I('كرسي بين باغ','fixed',1010,662,60,60,'s',()=>beanbag(),0,{round:true});
 
@@ -852,6 +893,57 @@ I('كرسي','sofa',1062,512,60,60,'e',()=>sofa(.6,.6,MAT.sand,{n:1,arm:.08,leg:
 I('طاولة صغيرة','table',1094,520,40,40,'s',()=>table(.4,.4,.5,MAT.teak,MAT.blackMetal,{round:true}),0,{round:true});
 I('نبتة','plant',1080,600,40,40,'s',()=>plant(1,'olive'),0,{round:true});
 I('شجرة زيتون','plant',488,686,50,50,'s',()=>plant(1.2,'olive',MAT.potDark),0,{round:true});
+
+/* --- styling layer (kind 'wall' = no collision, not drawn on the plan, still listed in the shopping tab) --- */
+KDECOR.forEach(([n,k,x,y,w,d,f,b,e]) => I(n,k,x,y,w,d,f,b,e,{nosize:k!=='rug'}));
+const D_ = (name, x, y, face, build, e) => I(name,'wall',x,y,20,10,face,build,e,{nosize:true});
+const sconce = prop(g => { rb(g,.08,.2,.02,0,0,0,MAT.brass,.008); bx(g,.012,.012,.08,0,.1,.04,MAT.brass); cy(g,.055,.075,.14,0,.08,.09,MAT.glow,24); });
+const pampas = prop(g => { vase(g,0,0,0,.55,MAT.stoneware); for (let i=0;i<9;i++){ const a=i*.7, r=.03+(i%3)*.04, h=.45+(i%4)*.09; const s=cy(g,.004,.004,h,Math.cos(a)*r,.5,Math.sin(a)*r,MAT.oak,5); sp(g,.035,Math.cos(a)*r,.5+h+.05,Math.sin(a)*r,MAT.sand,1,2.6,1); } });
+const candles = prop(g => { rb(g,.34,.015,.14,0,0,0,MAT.brass,.006); [[-.1,.14],[0,.2],[.1,.1]].forEach(([x,h]) => { cy(g,.032,.032,h,x,.015,0,MAT.cream,16); sp(g,.01,x,h+.032,0,MAT.flame,1,1.7,1); }); });
+const throwOn = m => prop(g => { rb(g,.55,.035,.34,0,0,0,m,.016); rb(g,.55,.28,.03,0,-.26,.17,m,.012); });
+const bedTray = prop(g => { rb(g,.5,.03,.34,0,0,0,MAT.walnut,.01); [-.1,.1].forEach(x => { cy(g,.035,.028,.07,x,.03,0,MAT.ceramic,16); }); books(g,-.05,.03,-.09,.12); });
+const garland = prop(g => { bx(g,1.7,.006,.006,0,.14,0,MAT.oak); const cs=[MAT.mustard,MAT.rose,MAT.sage,MAT.sky]; for (let i=0;i<11;i++){ const f=add(g,new THREE.ConeGeometry(.065,.14,3),cs[i%4],-.78+i*.156,.07,0); f.rotation.x=Math.PI; f.scale.z=.12; } });
+const growthChart = prop(g => { rb(g,.18,1.15,.015,0,0,0,MAT.cream,.006); for (let i=0;i<12;i++) bx(g,i%2?.05:.09,.006,.004,-.03,.08+i*.09,.011,MAT.black); sp(g,.05,.02,1.22,0,MAT.mustard); });
+const towelRail = prop(g => { bx(g,.6,.016,.016,0,.5,.07,MAT.brass); [-.29,.29].forEach(x => bx(g,.016,.016,.07,x,.5,.035,MAT.brass)); [[-.14,MAT.cream],[.14,MAT.sand]].forEach(([x,m]) => rb(g,.22,.45,.035,x,.06,.075,m,.015)); });
+const handTowel = prop(g => { add(g,new THREE.TorusGeometry(.07,.008,8,32),MAT.brass,0,.38,.03); rb(g,.18,.34,.03,0,0,.045,MAT.cream,.012); });
+const showerScreen = prop(g => { bx(g,.62,1.42,.012,0,0,0,MAT.glass); bx(g,.62,.02,.02,0,1.42,0,MAT.brass); bx(g,.02,1.44,.02,-.31,0,0,MAT.brass); });
+const bottles = prop(g => [['#e9e1d4',-.09,.2],['#7f9682',0,.16],['#b8694a',.08,.12]].forEach(([c,x,h]) => { cy(g,.032,.032,h,x,0,0,M(c,{r:.3}),14); cy(g,.012,.012,.04,x,h,0,MAT.brass,10); }));
+const coatHooks = prop(g => { rb(g,.5,.09,.025,0,0,0,MAT.walnut,.01); [-.18,-.06,.06,.18].forEach(x => { bx(g,.016,.016,.06,x,.035,.04,MAT.brass); sp(g,.018,x,.043,.072,MAT.brass); }); });
+const smallFrames = prop(g => [0,.33,.66].forEach((y,i) => { const a=art(.24,.24,[TX.artLines,TX.artArch,TX.artHills][i],MAT.brass); a.position.set(0,y,0); g.add(a); }));
+const stringLights = prop(g => { const L=6.3; for (let i=0;i<=24;i++){ const t=i/24, x=-L/2+L*t, sag=.16*Math.abs(Math.sin(t*Math.PI*3)); bx(g,L/24+.01,.006,.006,x,2.35-sag,0,MAT.blackMetal); sp(g,.03,x,2.31-sag,0,MAT.bulb); } [-L/2,0,L/2].forEach(x => cy(g,.018,.018,2.38,x,0,0,MAT.blackMetal,8)); });
+const planterBox = prop(g => { rb(g,1.1,.32,.22,0,0,0,MAT.potDark,.02); for (let i=0;i<22;i++) sp(g,.07+rnd()*.04,-.48+rnd()*.96,.36+rnd()*.12,(rnd()-.5)*.1,i%3?MAT.leaf:MAT.leaf2,1,.85,1); for (let i=0;i<10;i++) sp(g,.025,-.45+rnd()*.9,.5+rnd()*.06,(rnd()-.5)*.1,i%2?MAT.mustard:MAT.rose); });
+const lantern = prop(g => { bx(g,.2,.02,.2,0,0,0,MAT.blackMetal); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b]) => bx(g,.012,.32,.012,a*.09,.02,b*.09,MAT.blackMetal)); bx(g,.21,.025,.21,0,.34,0,MAT.blackMetal); cy(g,.035,.035,.12,0,.02,0,MAT.cream,12); sp(g,.014,0,.17,0,MAT.flame,1,1.8,1); });
+// living room
+D_('شمعدان مع 3 شموع',692,603,'s',candles,.41);
+D_('غطاء صوف للكنباية',737,690,'n',throwOn(MAT.terra),.66);
+D_('فازة أرضية مع ريش بامبا',597,403,'s',pampas,0);
+// guest room
+D_('أبليك حيط نحاس',635,384,'n',sconce,1.55);
+D_('أبليك حيط نحاس',725,384,'n',sconce,1.55);
+D_('شمعدان مع 3 شموع',697,291,'s',candles,.41);
+// master
+D_('صينية ضيافة للتخت',1045,300,'s',bedTray,.66);
+D_('غطاء صوف لبنك التخت',1012,354,'s',throwOn(MAT.olive),.47);
+// kids
+D_('زينة أعلام ملونة',925,560.5,'s',garland,1.95);
+D_('لوحة قياس الطول',810.5,578,'e',growthChart,.35);
+// bathroom + guest WC
+D_('علاقة مناشف مع منشفتين',912,549,'n',towelRail,.72);
+D_('زجاج حاجز للبانيو',991.5,531,'w',showerScreen,.56);
+D_('طقم عبوات للبانيو',1040,544,'w',bottles,.56);
+I('دعاسة حمام','rug',968,522,70,45,'s',()=>rugItem(.7,.45,TX.rugBed),0);
+D_('حلقة منشفة مع منشفة يد',238,845,'n',handTowel,.95);
+D_('طقم صابون للمغسلة',270,764,'s',soapSet,.88);
+// entrance + corridor
+I('دعاسة باب البيت','rug',420,708,90,45,'s',()=>rugItem(.9,.45,TX.rugOut),0);
+D_('علاقة معاطف حيط',364.5,757,'w',coatHooks,1.7);
+D_('طقم 3 براويز صغيرة',869.5,478,'w',smallFrames,.95);
+// balconies
+D_('حبل إضاءة للبلكون',282,206,'s',stringLights,0);
+D_('حوض زرع طويل',108,545,'e',planterBox,0);
+D_('حوض زرع طويل',108,690,'e',planterBox,0);
+D_('فانوس أرضي',268,340,'s',lantern,0);
+D_('فانوس أرضي',160,360,'s',lantern,0);
 
 /* ======================= SIDEBAR ======================= */
 let sel = null, total = 0, balc = 0;
@@ -1116,6 +1208,17 @@ rooms.forEach(r => {
       if (inPoly(x,y,r.pts)) { const s = add(ceilG,new THREE.CylinderGeometry(.045,.045,.01,20),MAT.spot,mx(x),FULL-.006,mz(y),false); }
   }
 });
+// gypsum cove with a hidden warm LED strip in the three reception/bedroom ceilings
+let coveMetres = 0;
+{ const gyp = M('#fbf9f5',{r:.95}), led = M('#ffe9c4',{e:'#ffc877',ei:2.4});
+  const slabAt = (x1,y1,x2,y2,yy,hh,mat) => add(ceilG,new THREE.BoxGeometry(Math.abs(mx(x2)-mx(x1)),hh,Math.abs(mz(y2)-mz(y1))),mat,(mx(x1)+mx(x2))/2,yy,(mz(y1)+mz(y2))/2,false);
+  [[470,210,870,385],[375,430,800,720],[935,210,1125,425]].forEach(([x1,y1,x2,y2]) => {
+    const w = 17, t = 2;
+    [[x1,y1,x2,y1+w],[x1,y2-w,x2,y2],[x1,y1+w,x1+w,y2-w],[x2-w,y1+w,x2,y2-w]].forEach(r => slabAt(...r,FULL-.055,.07,gyp));
+    [[x1+w,y1+w,x2-w,y1+w+t],[x1+w,y2-w-t,x2-w,y2-w],[x1+w,y1+w,x1+w+t,y2-w],[x2-w-t,y1+w,x2-w,y2-w]].forEach(r => slabAt(...r,FULL-.04,.02,led));
+    coveMetres += 2*((x2-x1-2*w)+(y2-y1-2*w))/S;
+  });
+}
 ceilG.visible = false;
 
 /* walls, openings, skirting, frames, door leaves, curtains */
@@ -1227,7 +1330,9 @@ const views = {
 };
 camera.position.set(CENTER.x-4, 15, CENTER.z+17); controls.target.copy(CENTER);
 
+function dineVisible(roomId){ const on = roomId === 'kitchen'; document.getElementById('dineRow').hidden = !on; document.getElementById('dineBtn2').hidden = !on; }
 function syncSel(){
+  dineVisible(sel);
   document.querySelectorAll('.room').forEach(b => b.classList.toggle('sel', b.dataset.id === sel));
   Object.entries(floorMeshes).forEach(([k,m]) => { m.material.emissive.setHex(k===sel ? 0x1f6b74 : 0x000000); m.material.emissiveIntensity = .35; });
 }
@@ -1266,7 +1371,7 @@ const walkUI = document.getElementById('walkUI'), hint = document.getElementById
 function setCut(H){ clip.constant = H; capsG.position.y = H - .006; capsG.visible = H < FULL - .01; }
 // hand-picked spots per room: stand at x,y and look toward tx,ty
 const VIEW = { living:[470,600,800,640], guest:[690,352,690,150], master:[905,420,1035,270], kids:[850,598,1000,660], kitchen:[215,668,318,566],
-  dist:[340,742,292,690], bath:[897,522,1020,505], gwc:[330,822,190,790], balL:[300,440,190,250], corr:[840,545,840,395], closet:[790,430,690,420], hall:[416,712,560,520] };
+  dist:[340,742,292,690], bath:[897,522,1020,505], gwc:[330,822,190,790], balL:[300,440,190,250], corr:[840,545,840,395], closet:[790,430,690,420], hall:[416,712,560,520], door:[418,806,418,600] };
 const aim = (x,y,tx,ty) => Math.atan2(-(mx(tx)-mx(x)), -(mz(ty)-mz(y)));
 function teleport(id){
   if (mode === 'auto') setMode('tp');
@@ -1375,12 +1480,12 @@ function enterWalk(m = 'fp'){
   walking = true; saved = { p:camera.position.clone(), t:controls.target.clone() }; anim = null;
   controls.enabled = false; setCut(5000); ceilG.visible = true; vis(labelsG, false); vis(dimsG, false);
   camera.near = .05; camera.far = 1500; envG.visible = true; ground.visible = false; scene.fog = new THREE.Fog('#dce8f2', 220, 1350);
-  mode = 'fp'; teleport('hall'); setMode(m); lastRoom = null;
+  mode = 'fp'; teleport('door'); setMode(m); lastRoom = null;
   lights.forEach(l => l.intensity = l.userData.base * 1.6); renderer.toneMappingExposure = 1.15;
   walkUI.hidden = false; hint.hidden = true; quick.hidden = true;
 }
 function exitWalk(){
-  walking = false; controls.enabled = true; ceilG.visible = false; avatar.visible = false; bubbleObj.visible = false;
+  walking = false; controls.enabled = true; ceilG.visible = false; avatar.visible = false; bubbleObj.visible = false; dineVisible(sel);
   vis(labelsG, document.getElementById('lbls').checked); vis(dimsG, st.dims);
   setCut(+hgt.value >= 2.9 ? FULL + .05 : +hgt.value);
   envG.visible = false; ground.visible = true; scene.fog = null; camera.far = 200;
@@ -1448,7 +1553,8 @@ function walkStep(dt){
     camera.lookAt(me.x - Math.sin(cyaw)*1.5, 1.5 + pitch*.8, me.z - Math.cos(cyaw)*1.5);
     narrate(dt);
   }
-  const r = roomAt(me.x*S+OX, me.z*S+OY); walkRoom.textContent = (mode === 'auto' && walkRoom.dataset.cap) ? walkRoom.dataset.cap : (r ? r.name : '');
+  const r = roomAt(me.x*S+OX, me.z*S+OY); walkRoom.textContent = (mode === 'auto' && walkRoom.dataset.cap) ? walkRoom.dataset.cap : (r ? r.name : 'برّا باب البيت');
+  dineVisible(r && r.id);
 }
 
 /* ======================= UI WIRING ======================= */
@@ -1468,6 +1574,7 @@ const tab3 = document.getElementById('tab3d'), tab2 = document.getElementById('t
 const ctrl3d = document.getElementById('ctrl3d'), ctrl2d = document.getElementById('ctrl2d');
 function showTab(is3d){
   if (!is3d && walking) exitWalk();
+  document.getElementById('vShop').hidden = true; document.getElementById('tabShop').setAttribute('aria-selected', false); hint.hidden = false;
   tab3.setAttribute('aria-selected', is3d); tab2.setAttribute('aria-selected', !is3d);
   v3d.hidden = !is3d; v2d.hidden = is3d; ctrl3d.hidden = !is3d; ctrl2d.hidden = is3d;
   document.getElementById('zoom2d').hidden = is3d; quick.hidden = !is3d;
@@ -1476,6 +1583,101 @@ function showTab(is3d){
   if (!is3d) draw2D(); else resize();
 }
 tab3.onclick = () => showTab(true); tab2.onclick = () => showTab(false);
+/* ======================= SHOPPING LIST (built from the model, so sizes match what is drawn) ======================= */
+function shopData(){
+  const groups = new Map();
+  const put = (room, name, size, qty, unit) => {
+    if (!groups.has(room)) groups.set(room, new Map());
+    const g = groups.get(room), key = name + '|' + size;
+    if (g.has(key)) g.get(key).qty += qty; else g.set(key, { name, size, qty, unit: unit || 'قطعة' });
+  };
+  const step = { s:[0,1], n:[0,-1], e:[1,0], w:[-1,0] };
+  items.forEach(it => {
+    if (it.dine && it.dine.role === 'door') return;                 // part of the wall-55 counter
+    const [dx,dy] = step[it.face];
+    const r = roomAt(it.cx,it.cy) || roomAt(it.cx+dx*14,it.cy+dy*14) || roomAt(it.cx-dx*14,it.cy-dy*14);
+    put(r ? (r.id === 'balR' ? 'بلكون صغير' : r.name) : 'متفرقات', it.name, it.nosize ? '' : it.Dcm <= 10 ? `عرض ${it.Wcm} سم` : `${it.Wcm}×${it.Dcm} سم`, 1);
+  });
+  [['غاز أو إنداكشن','80×52 سم'],['فرن كهربائي مدمج','60×60 سم'],['مجلى مع حنفية','80 سم'],['جلاية مدمجة','60 سم'],['غسالة','60 سم'],['ماكينة قهوة',''],['توستر',''],['خلاط وعجانة',''],
+   ['إكسسوارات طاولة جدار 55: سكك سحب ومفصلات (بالتفصيل عند النجار)','']].forEach(([n,s]) => put('مطبخ · أجهزة وتركيب', n, s, 1));
+  // curtains: one rail per wall — panes on the same line in the same room are one window wall
+  const walls = new Map();
+  segs.forEach(([t,x1,y1,x2,y2]) => {
+    if (t !== 'win' && t !== 'dw') return;
+    const L = Math.hypot(x2-x1,y2-y1), nx = -(y2-y1)/L, ny = (x2-x1)/L, mxp = (x1+x2)/2, myp = (y1+y2)/2;
+    const side = [1,-1].find(s => { const r = roomAt(mxp+nx*14*s, myp+ny*14*s); return r && CURT[r.id]; });
+    if (!side) return;
+    const r = roomAt(mxp+nx*14*side, myp+ny*14*side);
+    let ux = (x2-x1)/L, uy = (y2-y1)/L; if (ux < -.001 || (Math.abs(ux) <= .001 && uy < 0)) { ux = -ux; uy = -uy; }
+    const key = [r.id, Math.round(ux*20), Math.round(uy*20), Math.round((x1*-uy + y1*ux)/12)].join();
+    const along = [x1*ux+y1*uy, x2*ux+y2*uy], w = walls.get(key) || { room:r.name, lo:Infinity, hi:-Infinity };
+    w.lo = Math.min(w.lo, ...along); w.hi = Math.max(w.hi, ...along); walls.set(key, w);
+  });
+  let wi = 0; walls.forEach(w => put('ستاير', `برداية مع سكة · ${w.room} (حيط ${++wi})`, `عرض ${cm(w.hi-w.lo)+60} × ارتفاع 270 سم`, 1));
+  // finishes, with 10% cutting waste
+  const sum = f => rooms.filter(r => f.includes(r.f)).reduce((a,r) => a + r.area, 0);
+  [['رخام أو بورسلان للأرضيات',['stone','hall']],['باركيه خشب',['wood']],['سيراميك حمامات',['wet']],['أرضية خشب خارجي للبلكون',['bal']]]
+    .forEach(([n,f]) => put('تشطيبات وإنارة', n, 'مع 10% هدر', Math.ceil(sum(f)*1.1), 'م²'));
+  put('تشطيبات وإنارة','سبوت سقف مخفي','', ceilG.children.filter(m => m.material === MAT.spot).length);
+  put('تشطيبات وإنارة','إضاءة مخفية LED مع بيت نور جبس','', Math.ceil(coveMetres), 'متر');
+  put('تشطيبات وإنارة','باب داخلي خشب مع قبضة','', segs.filter(s => s[0] === 'd').length - 1);
+  put('تشطيبات وإنارة','باب البيت الرئيسي','', 1);
+  put('تشطيبات وإنارة','باب سحّاب للمطبخ مع سكة','فتحة 100 سم', 1);
+  return groups;
+}
+const PRICE_KEY = 'house-shop-prices';
+let prices = {};
+try { prices = JSON.parse(localStorage.getItem(PRICE_KEY) || '{}') || {}; } catch {}
+const vShop = document.getElementById('vShop'), tabShop = document.getElementById('tabShop');
+const money = n => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+let shopBuilt = false;
+function shopTotals(){
+  let all = 0, missing = 0;
+  vShop.querySelectorAll('tbody').forEach(tb => {
+    let sub = 0;
+    tb.querySelectorAll('tr[data-q]').forEach(tr => {
+      const v = parseFloat(tr.querySelector('input').value), line = v > 0 ? v * +tr.dataset.q : 0;
+      tr.querySelector('.line').textContent = line ? money(line) : '—'; sub += line; if (!(v > 0)) missing++;
+    });
+    tb.querySelector('.sub').textContent = money(sub); all += sub;
+  });
+  vShop.querySelector('#shopAll').textContent = money(all);
+  vShop.querySelector('#shopMissing').textContent = missing ? `${missing} بند لسا بدون سعر` : 'كل البنود مسعّرة';
+}
+function buildShop(){
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  let html = `<div class="shop-head"><div><b>المجموع: <span class="mono" id="shopAll">0</span></b><span id="shopMissing"></span></div><button class="btn" id="shopCopy">نسخ القائمة</button></div>
+  <p class="note">اكتب سعر القطعة الواحدة بعملتك، والمجموع بينحسب لحاله. الأسعار بتنحفظ على هالجهاز بس. المقاسات مأخوذة من الرسم وهي تقريبية: <b>قِس على الطبيعة قبل ما تشتري أو تفصّل أي شي.</b> القائمة ما فيها الدهان والكهربا والتمديدات وأجرة العمال.</p>
+  <table class="shop"><thead><tr><th>الغرض</th><th>الكمية</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead>`;
+  shopData().forEach((rows, room) => {
+    html += `<tbody><tr class="grp"><th colspan="3">${esc(room)}</th><th class="mono sub">0</th></tr>`;
+    rows.forEach((r, key) => { const id = room + '|' + key;
+      html += `<tr data-q="${r.qty}" data-id="${esc(id)}"><td>${esc(r.name)}${r.size ? `<small>${esc(r.size)}</small>` : ''}</td><td class="qty">${r.qty} ${r.unit}</td><td><input type="number" min="0" step="any" inputmode="decimal" aria-label="سعر ${esc(r.name)}" value="${esc(prices[id] ?? '')}"></td><td class="mono line">—</td></tr>`; });
+    html += '</tbody>';
+  });
+  vShop.innerHTML = html + '</table>';
+  vShop.addEventListener('input', e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; prices[tr.dataset.id] = e.target.value; try { localStorage.setItem(PRICE_KEY, JSON.stringify(prices)); } catch {} shopTotals(); });
+  vShop.querySelector('#shopCopy').onclick = e => {
+    const lines = [];
+    vShop.querySelectorAll('tbody').forEach(tb => { lines.push('', tb.querySelector('.grp th').textContent);
+      tb.querySelectorAll('tr[data-q]').forEach(tr => { const td = tr.cells[0], small = td.querySelector('small'); const name = td.firstChild.textContent; const v = tr.querySelector('input').value;
+        lines.push(`- ${name}${small ? ' (' + small.textContent + ')' : ''} × ${tr.cells[1].textContent}${v ? ' @ ' + v : ''}`); }); });
+    const text = lines.join('\n').trim(), b = e.currentTarget;
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.className = 'shop-copy'; b.parentNode.after(ta); ta.select(); };
+    try { navigator.clipboard.writeText(text).then(() => { b.textContent = 'تم النسخ'; setTimeout(() => b.textContent = 'نسخ القائمة', 1500); }, fallback); } catch { fallback(); }
+  };
+  shopBuilt = true; shopTotals();
+}
+function showShop(){
+  if (walking) exitWalk();
+  if (!shopBuilt) buildShop();
+  [tab3,tab2].forEach(t => t.setAttribute('aria-selected', false)); tabShop.setAttribute('aria-selected', true);
+  v3d.hidden = true; v2d.hidden = true; vShop.hidden = false; ctrl3d.hidden = true; ctrl2d.hidden = true;
+  document.getElementById('zoom2d').hidden = true; quick.hidden = true; info.hidden = true; hint.hidden = true;
+}
+tabShop.onclick = showShop;
+
+
 
 function applyTheme(){ scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim() || '#dfe5e4'); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
